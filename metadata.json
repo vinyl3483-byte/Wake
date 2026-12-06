@@ -1,0 +1,6 @@
+{
+  "name": "Telefam",
+  "description": "Telefam secure authentication app with C++ cryptographic core, Ktor backend APIs, device & IP fingerprinting, and OTP/Google verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
