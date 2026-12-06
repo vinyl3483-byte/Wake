@@ -5,6 +5,9 @@ import com.zaxxer.hikari.HikariDataSource
 import java.sql.Connection
 import java.sql.Timestamp
 import java.time.Instant
+import java.net.URI
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -1235,11 +1238,36 @@ class PostgresRlsRepository(
     password: String
 ) : TelefamRlsRepository {
 
+    private val sourceJdbcUrl = jdbcUrl
+    private val sourceUsername = username
+    private val sourcePassword = password
+
+    private data class DatabaseConnection(val jdbcUrl: String, val username: String, val password: String)
+
+    private fun parseDatabaseConnection(): DatabaseConnection {
+        if (sourceJdbcUrl.startsWith("jdbc:postgresql://")) {
+            return DatabaseConnection(sourceJdbcUrl, sourceUsername, sourcePassword)
+        }
+        require(sourceJdbcUrl.startsWith("postgres://") || sourceJdbcUrl.startsWith("postgresql://")) {
+            "DATABASE_URL must be a PostgreSQL URL"
+        }
+        val uri = URI(sourceJdbcUrl)
+        val userInfo = uri.rawUserInfo.orEmpty().split(':', limit = 2)
+        fun decode(value: String): String = URLDecoder.decode(value, StandardCharsets.UTF_8)
+        val urlUser = userInfo.getOrNull(0)?.takeIf { it.isNotEmpty() }?.let(::decode).orEmpty()
+        val urlPassword = userInfo.getOrNull(1)?.let(::decode).orEmpty()
+        val authority = uri.rawAuthority.substringAfterLast('@')
+        val query = uri.rawQuery?.let { "?$it" }.orEmpty()
+        val jdbc = "jdbc:postgresql://$authority${uri.rawPath.orEmpty()}$query"
+        return DatabaseConnection(jdbc, sourceUsername.ifBlank { urlUser }, sourcePassword.ifBlank { urlPassword })
+    }
+
     private val dataSource: HikariDataSource = HikariDataSource(
         HikariConfig().apply {
-            this.jdbcUrl = jdbcUrl
-            this.username = username
-            this.password = password
+            val connection = parseDatabaseConnection()
+            this.jdbcUrl = connection.jdbcUrl
+            this.username = connection.username
+            this.password = connection.password
             maximumPoolSize = 10
             isAutoCommit = false
         }

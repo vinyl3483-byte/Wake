@@ -21,6 +21,8 @@ import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.websocket.WebSockets
 import io.ktor.server.websocket.pingPeriod
@@ -147,6 +149,9 @@ fun Application.configureTelefamServer(config: TelefamServerConfig) {
     }
 
     routing {
+        get("/healthz") {
+            call.respondText("ok")
+        }
         registerTelefamAuthRoutes(authService)
     }
 }
