@@ -94,7 +94,7 @@ class TelefamAuthService(
 
         if (!emailVerified) return null
         if (iss != "accounts.google.com" && iss != "https://accounts.google.com") return null
-        if (config.googleClientId.isNotBlank() && aud != config.googleClientId) return null
+        if (config.googleClientId.isBlank() || aud != config.googleClientId) return null
         return sub to email.lowercase()
     }
 

@@ -9,6 +9,17 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+val telefamApiBaseUrl = providers.gradleProperty("TELEFAM_API_BASE_URL")
+  .orElse(providers.environmentVariable("TELEFAM_API_BASE_URL"))
+  .getOrElse("")
+val telefamGoogleWebClientId = providers.gradleProperty("TELEFAM_GOOGLE_WEB_CLIENT_ID")
+  .orElse(providers.environmentVariable("TELEFAM_GOOGLE_WEB_CLIENT_ID"))
+  .getOrElse("")
+val telefamCertPinSha256 = providers.gradleProperty("TELEFAM_CERT_PIN_SHA256")
+  .orElse(providers.environmentVariable("TELEFAM_CERT_PIN_SHA256"))
+  .getOrElse("")
+fun buildConfigString(value: String) = "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
 android {
   namespace = "com.telefam.company.app"
   compileSdk { version = release(36) { minorApiLevel = 1 } }
@@ -22,9 +33,9 @@ android {
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-    buildConfigField("String", "TELEFAM_API_BASE_URL", "\"\"")
-    buildConfigField("String", "TELEFAM_GOOGLE_WEB_CLIENT_ID", "\"\"")
-    buildConfigField("String", "TELEFAM_CERT_PIN_SHA256", "\"\"")
+    buildConfigField("String", "TELEFAM_API_BASE_URL", buildConfigString(telefamApiBaseUrl))
+    buildConfigField("String", "TELEFAM_GOOGLE_WEB_CLIENT_ID", buildConfigString(telefamGoogleWebClientId))
+    buildConfigField("String", "TELEFAM_CERT_PIN_SHA256", buildConfigString(telefamCertPinSha256))
 
     ndk {
       abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
